@@ -1,0 +1,22 @@
+insert into Lab03.klient ( id_klient, nazwisko, imie ) values
+( 1, 'Flisikowski', 'Jan'),
+( 2, 'Olech', 'Andrzej'),
+( 3, 'Płochocki', 'Piotr');
+
+insert into Lab03.zamowienie ( id_zamowienie, id_klient ) values
+(3,1),
+( 1,2),
+( 2,3);
+
+
+insert into Lab03.towar ( id_towar, nazwa ) values
+(1,'mydlo'),
+( 2,'zeszyt'),
+( 3,'lampka');
+
+insert into Lab03.zamowienie_towar(id_zamowienie, id_towar, liczba_towaru) values 
+(1,1,30),
+(1,2, 12),
+(2,1,4),
+(2,3,5),
+(3,1,4);

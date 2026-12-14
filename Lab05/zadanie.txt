@@ -1,0 +1,50 @@
+	
+W ramach pracy należy opracować zapytania SQL do bazy danych KURS zwracające poniższe wyniki. W ramach zadania wykorzystujemy tylko podzapytania.
+
+Statystyka kursów 1.
+Nazwy atrybutów w wynikowej tabeli: nazwa_kursu , udział procentowy osób w kusie do całkowitej liczby uczestników zapisanych w bazie KURS, udział procentowy ocen większych lub równych 4 w ramach każdego kursu. W ramach zapytania wykorzystać funkcję CAST().
+            opis             | stat_osob | stat_ocena
+-----------------------------+-----------+------------
+ Język angielski, stopień 1  |      10.8 |       62.5
+ Język angielski, stopień 1  |       6.8 |       40.0
+ Język angielski, stopień 2  |      10.8 |       62.5
+ Język angielski, stopień 3  |       9.5 |       71.4
+ Język angielski, stopień 4  |       8.1 |       66.7
+ Język niemiecki, stopień 1  |       9.5 |       57.1
+ Język niemiecki, stopień 1  |       9.5 |       42.9
+ Język niemiecki, stopień 2  |       9.5 |       42.9
+ Język niemiecki, stopień 3  |       6.8 |      100.0
+ Język hiszpański, stopień 1 |       9.5 |       71.4
+ Język hiszpański, stopień 2 |       9.5 |       71.4
+(11 wierszy)
+Statystyka kursów 2.
+Nazwy atrybutów w wynikowej tabeli: imię i nazwisko uczestnika, udział w kolejnych kursach - tak lub nie.
+  imie    |   nazwisko  |k1 |k2 |k3 |k4 |k5 |k6 |k7 |k8 |k9 |k10|k11
+----------+-------------+---+---+---+---+---+---+---+---+---+---+---
+Jan       | Flisikowski | x |   | x | x | x |   |   |   |   |   |
+Andrzej   | Olech       |   | x | x | x | x |   |   |   |   |   |
+Piotr     | Płochocki   | x |   | x | x | x |   |   |   |   |   |
+Krzysztof | Stachyra    |   |   |   |   |   |   |   |   |   |   |
+Stanisław | Sztuka      | x |   | x | x | x |   |   |   |   |   |
+Tomasz    | Sosin       |   |   |   |   |   |   |   |   |   | x | x
+Paweł     | Głowala     | x |   | x |   |   |   |   |   |   |   |
+Józef     | Straszewski | x |   |   |   |   | x |   | x | x |   |
+Marcin    | Dwojak      |   |   |   |   |   | x |   | x | x |   |
+...
+(30 wierszy)
+Statystyka kursów 3.
+Nazwy atrybutów w wynikowej tabeli: nazwa_kursu, liczba ocen 3, liczba ocen 4, liczba ocen 5, liczba brakujących ocen.
+           opis             | ocena_3 | ocena_4 | ocena_5 | ocena_null
+----------------------------+---------+---------+---------+------------
+Język angielski, stopień 1  |       3 |       3 |       2 |          0
+Język angielski, stopień 1  |       3 |       1 |       1 |          0
+Język angielski, stopień 2  |       3 |       3 |       2 |          0
+Język angielski, stopień 3  |       2 |       3 |       2 |          0
+Język angielski, stopień 4  |       2 |       3 |       1 |          0
+Język niemiecki, stopień 1  |       3 |       3 |       1 |          0
+Język niemiecki, stopień 1  |       4 |       2 |       1 |          0
+Język niemiecki, stopień 2  |       4 |       2 |       1 |          0
+Język niemiecki, stopień 3  |       0 |       3 |       2 |          0
+Język hiszpański, stopień 1 |       2 |       4 |       1 |          0
+Język hiszpański, stopień 2 |       2 |       4 |       1 |          0
+(11 wierszy)

@@ -1,0 +1,127 @@
+set SEARCH_PATH to kurs ;
+
+CREATE TABLE zajecia ( id_kurs int, id_zaj int );
+ALTER TABLE zajecia ADD PRIMARY KEY ( id_kurs, id_zaj ); 
+ALTER TABLE zajecia ADD FOREIGN KEY ( id_kurs ) REFERENCES kurs ( id_kurs );
+
+
+
+CREATE TABLE uczest_zaj ( id_kurs int, id_zaj int, id_uczest int, obec int);
+ALTER TABLE uczest_zaj ADD PRIMARY KEY ( id_kurs, id_zaj, id_uczest );
+ALTER TABLE uczest_zaj ADD FOREIGN KEY ( id_kurs, id_zaj) REFERENCES zajecia ( id_kurs, id_zaj ) ;
+ALTER TABLE uczest_zaj ADD FOREIGN KEY ( id_uczest) REFERENCES uczestnik ( id_uczestnik ) ;
+
+
+WITH RECURSIVE add_records (id_kurs, n) AS (
+     SELECT id_kurs, 1 FROM kurs
+     UNION ALL
+     SELECT id_kurs, n+1 FROM add_records WHERE n<10 )
+INSERT INTO zajecia SELECT * FROM add_records;
+
+INSERT INTO uczest_zaj 
+SELECT id_kurs, id_zaj, u.id_uczest, CASE WHEN RANDOM() < .7 THEN 1 ELSE 0 END AS obec
+FROM zajecia z JOIN uczest_kurs u USING(id_kurs)
+ORDER BY id_kurs, id_zaj, 3 ;
+
+
+-- ----------------------------------------------------
+
+set SEARCH_PATH to kurs ;
+
+
+--1. Obecność na zajęciach.
+--    Tabela obecności na zajęciach dla wybranego kursu. 
+--    Wiersze odpowiadają za osobę na zajęciach, kolumny przedstawiają kolejne zajęcia, 
+--    na przecięciu posiadamy informację o obecności lub nieobecności uczestnika na danych zajęciach. 
+
+WITH kurs_obecnosc AS (SELECT uz.id_kurs, uz.id_uczest, uz.id_zaj,uz.obec
+FROM uczest_zaj uz
+WHERE uz.id_kurs = 1)
+SELECT u.nazwisko, u.imie,
+    SUM(CASE WHEN ko.id_zaj = 1 THEN ko.obec ELSE 0 END) AS z1,
+    SUM(CASE WHEN ko.id_zaj = 2 THEN ko.obec ELSE 0 END) AS z2,
+    SUM(CASE WHEN ko.id_zaj = 3 THEN ko.obec ELSE 0 END) AS z3,
+    SUM(CASE WHEN ko.id_zaj = 4 THEN ko.obec ELSE 0 END) AS z4,
+    SUM(CASE WHEN ko.id_zaj = 5 THEN ko.obec ELSE 0 END) AS z5,
+    SUM(CASE WHEN ko.id_zaj = 6 THEN ko.obec ELSE 0 END) AS z6,
+    SUM(CASE WHEN ko.id_zaj = 7 THEN ko.obec ELSE 0 END) AS z7,
+    SUM(CASE WHEN ko.id_zaj = 8 THEN ko.obec ELSE 0 END) AS z8,
+    SUM(CASE WHEN ko.id_zaj = 9 THEN ko.obec ELSE 0 END) AS z9,
+    SUM(CASE WHEN ko.id_zaj = 10 THEN ko.obec ELSE 0 END) AS z10,
+    SUM(ko.obec) AS sum
+FROM kurs_obecnosc ko
+JOIN uczestnik u ON ko.id_uczest = u.id_uczestnik
+GROUP BY u.id_uczestnik, u.nazwisko, u.imie
+ORDER BY u.nazwisko, u.imie;
+
+
+--2. Uczestnitwo w kursach.
+--Tabela liczby uczestników na zajęciach w poszczególnych kursach.
+--Wiersze zawierają nazwę kursu, kolumny przedstawiają kolejne zajęcia,
+--na przecięciu posiadamy informację o liczbie uczestników na zajęciach w ramach danego kursu. 
+
+WITH kurs_zajecia_stats AS (SELECT id_kurs, id_zaj,SUM(obec) AS liczba_uczestnikow
+FROM uczest_zaj
+GROUP BY id_kurs, id_zaj)
+SELECT ko.opis AS "Kurs",k.id_grupa AS "Gr.",
+    SUM(CASE WHEN kzs.id_zaj = 1 THEN kzs.liczba_uczestnikow ELSE 0 END) AS z1,
+    SUM(CASE WHEN kzs.id_zaj = 2 THEN kzs.liczba_uczestnikow ELSE 0 END) AS z2,
+    SUM(CASE WHEN kzs.id_zaj = 3 THEN kzs.liczba_uczestnikow ELSE 0 END) AS z3,
+    SUM(CASE WHEN kzs.id_zaj = 4 THEN kzs.liczba_uczestnikow ELSE 0 END) AS z4,
+    SUM(CASE WHEN kzs.id_zaj = 5 THEN kzs.liczba_uczestnikow ELSE 0 END) AS z5,
+    SUM(CASE WHEN kzs.id_zaj = 6 THEN kzs.liczba_uczestnikow ELSE 0 END) AS z6,
+    SUM(CASE WHEN kzs.id_zaj = 7 THEN kzs.liczba_uczestnikow ELSE 0 END) AS z7,
+    SUM(CASE WHEN kzs.id_zaj = 8 THEN kzs.liczba_uczestnikow ELSE 0 END) AS z8,
+    SUM(CASE WHEN kzs.id_zaj = 9 THEN kzs.liczba_uczestnikow ELSE 0 END) AS z9,
+    SUM(CASE WHEN kzs.id_zaj = 10 THEN kzs.liczba_uczestnikow ELSE 0 END) AS z10,
+    SUM(kzs.liczba_uczestnikow) AS sum
+FROM kurs k
+JOIN kurs_opis ko ON k.id_nazwa = ko.id_nazwa
+LEFT JOIN kurs_zajecia_stats kzs USING (id_kurs)
+GROUP BY k.id_kurs, ko.opis, k.id_grupa
+ORDER BY k.id_kurs;
+
+--3. Wykładowcy na kursach.
+--Tabela zawierająca informację o kursach prowadzonych przez wykładowcę. 
+--Wiersze zawierają kolejnych wykładowców, kolumny kursy dostępne w bazie danych,
+--na przecięciu posiadamy informację o prowadzeniu lub nie prowadzeniu danego kursu
+
+WITH wykl_kursy AS (SELECT w.id_wykladowca, w.nazwisko, w.imie, wk.id_kurs
+FROM wykladowca w
+JOIN wykl_kurs wk ON w.id_wykladowca = wk.id_wykl)
+SELECT wkk.nazwisko AS "Nazwisko", wkk.imie AS "Imie",
+    MAX(CASE WHEN wkk.id_kurs = 1 THEN 1 END) AS k1,
+    MAX(CASE WHEN wkk.id_kurs = 2 THEN 1 END) AS k2,
+    MAX(CASE WHEN wkk.id_kurs = 3 THEN 1 END) AS k3,
+    MAX(CASE WHEN wkk.id_kurs = 4 THEN 1 END) AS k4,
+    MAX(CASE WHEN wkk.id_kurs = 5 THEN 1 END) AS k5,
+    MAX(CASE WHEN wkk.id_kurs = 6 THEN 1 END) AS k6,
+    MAX(CASE WHEN wkk.id_kurs = 7 THEN 1 END) AS k7,
+    MAX(CASE WHEN wkk.id_kurs = 8 THEN 1 END) AS k8,
+    MAX(CASE WHEN wkk.id_kurs = 9 THEN 1 END) AS k9,
+    MAX(CASE WHEN wkk.id_kurs = 10 THEN 1 END) AS k10,
+    MAX(CASE WHEN wkk.id_kurs = 11 THEN 1 END) AS k11,
+    COUNT(wkk.id_kurs) AS sum
+FROM wykl_kursy wkk
+GROUP BY wkk.id_wykladowca, wkk.nazwisko, wkk.imie
+ORDER BY wkk.nazwisko, wkk.imie;
+
+
+
+
+
+
+
+
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+ 
+

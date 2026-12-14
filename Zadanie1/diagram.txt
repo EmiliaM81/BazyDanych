@@ -1,0 +1,21 @@
+Diagram encji (ERD) - komunikacja miejska
+
+Linia
+  nr_linii   PK
+  typ          (autobus / tramwaj)
+
+Przystanek
+  id_przystanek   PK
+  nazwa
+
+Odjazd
+  nr_linii        PK, FK -> Linia
+  id_przystanek   PK, FK -> Przystanek
+  godzina         PK
+
+Relacje:
+  Linia 1 --- N Odjazd
+  Przystanek 1 --- N Odjazd
+
+(klucz glowny w Odjazd to trzy pola razem, bo ta sama linia
+moze miec na tym samym przystanku kilka godzin odjazdu)

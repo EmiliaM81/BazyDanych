@@ -1,0 +1,69 @@
+CREATE SCHEMA Zadanie1 ;
+SET SEARCH_PATH TO Zadanie1;
+
+create table Zadanie1.Pojazd (
+pojazd_id int,
+linia int NOT NULL,
+typ_pojazdu varchar(30) NOT NULL
+);
+
+alter table Zadanie1.Pojazd add primary key (pojazd_id) ;
+
+create table Zadanie1.Przystanek (
+przystanek_id int ,
+przystanek varchar(30) NOT NULL
+
+);
+
+alter table Zadanie1.Przystanek add primary key (przystanek_id) ;
+
+create table Zadanie1.Pojazd_Przystanek (
+pojazd_id int,
+przystanek_id int,
+godzina_odjazdu varchar(30) NOT NULL
+);
+
+alter table Zadanie1.Pojazd_Przystanek add primary key (pojazd_id, przystanek_id, godzina_odjazdu) ;
+alter table Zadanie1.Pojazd_Przystanek add foreign key (pojazd_id) references Zadanie1.Pojazd(pojazd_id);
+alter table Zadanie1.Pojazd_Przystanek add foreign key (przystanek_id) references Zadanie1.Przystanek(przystanek_id);
+
+
+insert into Zadanie1.Pojazd ( pojazd_id, linia, typ_pojazdu) values
+( 111111, 179, 'Autobus'),
+( 987654, 501, 'Autobus'),
+( 123456, 12, 'Tramwaj');
+
+insert into Zadanie1.Przystanek ( przystanek_id, przystanek) values
+( 999999, 'MS AGH'),
+( 888888, 'GALERIA KRAKOWSKA'),
+( 777777, 'ZOO' ),
+(666666,'AQUAPARK'),
+(555555,'CZERWONE MAKI');
+
+insert into Zadanie1.Pojazd_Przystanek ( pojazd_id,przystanek_id,godzina_odjazdu ) values
+(111111, 777777, '15:30'),
+(123456, 666666, '12:15'),
+(123456, 666666, '19:15'),
+(123456, 777777, '11:10'),
+(987654, 555555, '17:15'),
+(987654, 555555, '7:15'),
+(987654, 555555, '10:00'),
+(987654, 999999, '19:00'),
+(987654, 999999 , '9:00'),
+(987654, 999999 ,'7:00'),
+(987654, 999999, '8:30'),
+(987654, 888888, '8:30');
+
+SELECT Zadanie1.Przystanek.przystanek, Zadanie1.Pojazd.linia
+FROM Zadanie1.Przystanek, Zadanie1.Pojazd_Przystanek, Zadanie1.Pojazd
+WHERE Zadanie1.Przystanek.przystanek_id = Zadanie1.Pojazd_Przystanek.przystanek_id
+AND Zadanie1.Pojazd.pojazd_id = Zadanie1.Pojazd_Przystanek.pojazd_id;
+
+SELECT Zadanie1.Przystanek.przystanek, Zadanie1.Pojazd.linia, Zadanie1.Pojazd.typ_pojazdu, Zadanie1.Pojazd_Przystanek.godzina_odjazdu
+FROM Zadanie1.Przystanek, Zadanie1.Pojazd, Zadanie1.Pojazd_Przystanek
+WHERE Zadanie1.Przystanek.przystanek_id = Zadanie1.Pojazd_Przystanek.przystanek_id
+AND Zadanie1.Pojazd.pojazd_id = Zadanie1.Pojazd_Przystanek.pojazd_id;
+SELECT Zadanie1.Pojazd.linia, Zadanie1.Przystanek.przystanek, Zadanie1.Pojazd.typ_pojazdu, Zadanie1.Pojazd_Przystanek.godzina_odjazdu
+FROM Zadanie1.Pojazd, Zadanie1.Pojazd_Przystanek, Zadanie1.Przystanek
+WHERE Zadanie1.Pojazd.pojazd_id = Zadanie1.Pojazd_Przystanek.pojazd_id
+AND Zadanie1.Przystanek.przystanek_id = Zadanie1.Pojazd_Przystanek.przystanek_id;

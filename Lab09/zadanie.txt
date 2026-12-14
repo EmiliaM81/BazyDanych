@@ -1,0 +1,15 @@
+[Embedded SQL] W ramach zadania należy opracować funkcję w języku C, która umożliwi pobranie
+ danych z dowolnego zapytania SQL i przedstawienie ich w postaci dokumentu w formacie JSON.
+  Struktura danych JSON to tabela z rekordami jako obiekty. Nazwy atrybutów z odpowiedzi 
+  zapytania SQL są nazwami atrybutów w dokumencie JSON.
+Struktura wygenerowanego dokumentu: [{"atr1":"wart1","atr2":"wart2", itd.}, ...,{ ... }].
+
+Poprawne wykonanie zadania wymaga zaprezentowania poprawności funkcji poprzez realizację 
+testów w bazie danych KURS.
+
+Poniżej przykładowy dokument w formacie JSON dla zapytania :
+SELECT id_uczestnik, nazwisko, imie FROM kurs.uczestnik.
+
+[{ "id":"10", "fname":"Adam", "lname":"Dadacki"},
+ { "id":"31", "fname":"Anna", "lname":"Abacka"},
+ { "id":"66", "fname":"Krystyna", "lname":"Babacka"}]

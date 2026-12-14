@@ -1,0 +1,14 @@
+select Lab03.klient.nazwisko, Lab03.klient.imie, Lab03.zamowienie.id_zamowienie
+from Lab03.klient, Lab03.zamowienie
+where Lab03.klient.id_klient = Lab03.zamowienie.id_klient
+and Lab03.klient.id_klient = 1;
+
+select Lab03.zamowienie_towar.id_zamowienie, Lab03.towar.nazwa
+from Lab03.zamowienie_towar, Lab03.towar
+where Lab03.zamowienie_towar.id_towar = Lab03.towar.id_towar
+and Lab03.zamowienie_towar.id_zamowienie = 1;
+
+select Lab03.zamowienie_towar.id_zamowienie, Lab03.towar.nazwa, Lab03.zamowienie_towar.liczba_towaru
+from Lab03.zamowienie_towar, Lab03.towar
+where Lab03.zamowienie_towar.id_towar = Lab03.towar.id_towar
+and Lab03.zamowienie_towar.id_towar = 1;

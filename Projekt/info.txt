@@ -1,0 +1,13 @@
+   Projekt
+
+W ramach zajęć należy wykonać jeden projekt, przedstawić diagram ERD związany z projektem (opcjonalnie DFD), przedstawić prezentację gotowej aplikacji i opracować dokumentację wykonanego projektu. Projekt ma być aplikacją bazodanową zrealizowaną z wykorzystaniem SZBD PostgreSQL wraz z odpowiednim interfejsem użytkownika.
+
+Temat projektu uzgodniony z prowadzącym ćwiczenia. Wymagania techniczne dotyczące projektu wraz skalą ocen znajdują się w dołączonym pliku .
+
+Do zaliczenia projektu wymagane jest oddanie dokumentacji. W załączonym pliku znajdują się wytyczne dotyczące projektu dokumantacji .
+
+Ocena za realizację projektu:
+
+działający projekt (część bazadanowa plus interfejs użytkownika) - do 25 punktów,
+opracowanie dokumentacji do projektu - do 10 punktów,
+oddanie projektu w terminie ( do dnia 19.01.2027, 23:59 ) - 5 punktów.

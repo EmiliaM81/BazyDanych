@@ -1,0 +1,78 @@
+
+
+CREATE SCHEMA Lab03 ;
+SET SEARCH_PATH TO Lab03 ;
+
+
+create table Lab03.klient ( 
+id_klient int,
+nazwisko varchar(30) not NULL, 
+imie varchar(30) not NULL 
+);
+
+alter table Lab03.klient add primary key (id_klient) ;
+
+create table Lab03.zamowienie (
+id_zamowienie int,
+id_klient int
+);
+
+alter table Lab03.zamowienie add primary key (id_zamowienie) ;
+alter table Lab03.zamowienie add foreign key (id_klient) references Lab03.klient (id_klient) ;
+
+
+create table Lab03.towar (
+id_towar int,
+nazwa varchar(100) not NULL
+);
+
+alter table Lab03.towar add primary key (id_towar) ;
+
+create table Lab03.zamowienie_towar (
+id_zamowienie int,
+id_towar int,
+liczba_towaru int not null
+);
+
+alter table Lab03.zamowienie_towar add primary key (id_zamowienie, id_towar) ;
+alter table Lab03.zamowienie_towar add foreign key (id_zamowienie) references Lab03.zamowienie (id_zamowienie) ;
+alter table Lab03.zamowienie_towar add foreign key (id_towar) references Lab03.towar (id_towar) ;
+
+insert into Lab03.klient ( id_klient, nazwisko, imie ) values
+( 1, 'Flisikowski', 'Jan'),
+( 2, 'Olech', 'Andrzej'),
+( 3, 'Płochocki', 'Piotr');
+
+insert into Lab03.zamowienie ( id_zamowienie, id_klient ) values
+(3,1),
+( 1,2),
+( 2,3);
+
+
+insert into Lab03.towar ( id_towar, nazwa ) values
+(1,'mydlo'),
+( 2,'zeszyt'),
+( 3,'lampka');
+
+insert into Lab03.zamowienie_towar(id_zamowienie, id_towar, liczba_towaru) values 
+(1,1,30),
+(1,2, 12),
+(2,1,4),
+(2,3,5),
+(3,1,4);
+
+select Lab03.klient.nazwisko, Lab03.klient.imie, Lab03.zamowienie.id_zamowienie
+from Lab03.klient, Lab03.zamowienie
+where Lab03.klient.id_klient = Lab03.zamowienie.id_klient
+and Lab03.klient.id_klient = 1;
+
+select Lab03.zamowienie_towar.id_zamowienie, Lab03.towar.nazwa
+from Lab03.zamowienie_towar, Lab03.towar
+where Lab03.zamowienie_towar.id_towar = Lab03.towar.id_towar
+and Lab03.zamowienie_towar.id_zamowienie = 1;
+
+select Lab03.zamowienie_towar.id_zamowienie, Lab03.towar.nazwa, Lab03.zamowienie_towar.liczba_towaru
+from Lab03.zamowienie_towar, Lab03.towar
+where Lab03.zamowienie_towar.id_towar = Lab03.towar.id_towar
+and Lab03.zamowienie_towar.id_towar = 1;
+

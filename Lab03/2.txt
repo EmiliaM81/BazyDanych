@@ -1,0 +1,81 @@
+SET SEARCH_PATH TO kurs;
+
+select kurs_opis.opis AS nazwa_kursu, COUNT(*) AS liczba_osób
+from uczest_kurs, kurs, kurs_opis
+where kurs.id_nazwa = kurs_opis.id_nazwa and 
+kurs.id_kurs = uczest_kurs.id_kurs
+group by kurs_opis.id_nazwa
+order by 1;
+
+
+select kurs_opis.opis AS nazwa_kursu, sum(oplata) AS suma_opłat
+from uczest_kurs, kurs_opis, kurs
+where uczest_kurs.id_kurs = kurs.id_kurs and
+kurs.id_nazwa = kurs_opis.id_nazwa
+group by kurs_opis.id_nazwa
+order by 1;
+
+
+select kurs_opis.opis AS nazwa_kursu, AVG(ocena) AS "średnia ocen"
+from uczest_kurs, kurs_opis, kurs
+where uczest_kurs.id_kurs =  kurs.id_kurs and 
+kurs.id_nazwa = kurs_opis.id_nazwa
+group by kurs_opis.id_nazwa
+order by 1;
+
+
+select wykladowca.imie, wykladowca.nazwisko, count(*) AS liczba_kursow
+from wykladowca, wykl_kurs
+where wykladowca.id_wykladowca = wykl_kurs.id_wykl 
+group by wykladowca.id_wykladowca 
+order by wykladowca.id_wykladowca;
+
+
+
+SELECT imie, nazwisko FROM wykladowca w LEFT JOIN wykl_kurs wk ON w.id_wykladowca = wk.id_wykl 
+WHERE wk.id_wykl IS NULL ORDER BY 1;
+
+select uczestnik.imie, uczestnik.nazwisko
+from uczestnik, uczest_kurs
+where uczestnik.id_uczestnik = uczest_kurs.id_uczest 
+group by uczestnik.id_uczestnik
+having count(*) > 1
+order by uczestnik.id_uczestnik;
+
+
+
+select uczestnik.imie, uczestnik.nazwisko,
+COUNT(*) AS liczba_kursow, SUM(oplata) AS suma_oplat, AVG(ocena) AS srednia_oc,
+MIN(ocena) AS min_oc, MAX(ocena) AS max_oc
+from uczestnik, uczest_kurs
+where uczestnik.id_uczestnik = uczest_kurs.id_uczest 
+group by uczestnik.id_uczestnik
+order by 1;
+
+
+
+select uczestnik.imie, uczestnik.nazwisko, SUM(oplata) AS kwota
+from uczestnik, uczest_kurs
+where uczestnik.id_uczestnik = uczest_kurs.id_uczest
+group by uczestnik.id_uczestnik
+order by 3 DESC
+limit 1;
+
+
+select wykladowca.id_wykladowca AS id_w, wykladowca.imie AS imie_w, wykladowca.nazwisko AS nazwisko_w,
+uczestnik.id_uczestnik AS id_u, uczestnik.imie AS imie_u, uczestnik.nazwisko AS nazwisko_u
+from uczestnik, uczest_kurs, wykl_kurs, wykladowca
+where uczestnik.id_uczestnik = uczest_kurs.id_uczest 
+and uczest_kurs.id_kurs = wykl_kurs.id_kurs
+and wykl_kurs.id_wykl = wykladowca.id_wykladowca
+group by wykladowca.id_wykladowca, uczestnik.id_uczestnik
+order by wykladowca.id_wykladowca, uczestnik.id_uczestnik;
+
+
+select wykladowca.id_wykladowca AS id_w, wykladowca.imie AS imie_w, wykladowca.nazwisko AS nazwisko_w,
+count(distinct uczest_kurs.id_uczest) AS liczba_u
+from wykladowca, wykl_kurs, uczest_kurs
+where wykladowca.id_wykladowca = wykl_kurs.id_wykl
+and wykl_kurs.id_kurs = uczest_kurs.id_kurs
+GROUP BY wykladowca.id_wykladowca
+ORDER BY 1;

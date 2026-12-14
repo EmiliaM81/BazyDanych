@@ -1,0 +1,20 @@
+	
+Praca 1 ( zadanie w ramach lab.2 ). [Treść zadania]
+
+W ramach zadania należy opracować przykładową bazę danych "Prosta książka telefoniczna" zawierającą jedną tablę.
+
+Tabela zawiera następujące pola:
+Identyfikator (liczbowy), klucz główny;
+Nazwisko (pole tekstowe), pole wymagane;
+Imie (pole tekstowe), pole wymagane;
+Telefon (pole tekstowe), pole wymagane;
+Miejscowosc (pole tekstowe);
+Kod (pole tekstowe);
+Ulica (pole tekstowe);
+Numer mieszkania (pole tekstowe);
+Pole opisowe (pole tekstowe).
+Wprowadzić dane do utworzonej tabeli ( około 10-15 rekordów).
+Listy, sortowanie, wyszukiwanie danych:
+Lista wszystkich osób zapisanych w tabeli, pola wyświetlone: nazwisko, imię, telefon, posortowane po nazwisku;
+Przykładowe listy oparte o wyszukiwanie danych po nazwisku, imieniu, numerze telefonu lub miejscowości;
+Przedstawić przykładowe polecenia modyfikujące dane w tabeli.

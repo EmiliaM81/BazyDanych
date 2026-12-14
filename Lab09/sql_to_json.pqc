@@ -1,0 +1,270 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+EXEC SQL INCLUDE sqlca;
+
+EXEC SQL BEGIN DECLARE SECTION;
+    char db[64];
+    char usr[64];
+    char pas[64];
+    char dbname[1024];
+    char sql_query[4096];
+    char col_name[256];
+    char col_data[4096];
+    int  col_ind;
+    int  col_count;
+    int  col_i;
+EXEC SQL END DECLARE SECTION;
+
+typedef struct {
+    char *data;
+    size_t len;
+    size_t cap;
+} JsonBuf;
+
+static int jb_init(JsonBuf *b)
+{
+    b->cap = 4096;
+    b->len = 0;
+    b->data = (char *)malloc(b->cap);
+    if (!b->data)
+        return 0;
+    b->data[0] = '\0';
+    return 1;
+}
+
+static int jb_grow(JsonBuf *b, size_t need)
+{
+    char *n;
+    size_t ncap = b->cap;
+    while (b->len + need + 1 > ncap)
+        ncap *= 2;
+    if (ncap == b->cap)
+        return 1;
+    n = (char *)realloc(b->data, ncap);
+    if (!n)
+        return 0;
+    b->data = n;
+    b->cap = ncap;
+    return 1;
+}
+
+static int jb_add(JsonBuf *b, const char *s)
+{
+    size_t n = strlen(s);
+    if (!jb_grow(b, n))
+        return 0;
+    memcpy(b->data + b->len, s, n);
+    b->len += n;
+    b->data[b->len] = '\0';
+    return 1;
+}
+
+static int jb_add_ch(JsonBuf *b, char c)
+{
+    if (!jb_grow(b, 1))
+        return 0;
+    b->data[b->len++] = c;
+    b->data[b->len] = '\0';
+    return 1;
+}
+
+static int jb_add_escaped(JsonBuf *b, const char *s)
+{
+    const unsigned char *p;
+    if (!jb_add_ch(b, '"'))
+        return 0;
+    for (p = (const unsigned char *)s; *p; p++) {
+        if (*p == '"' || *p == '\\') {
+            if (!jb_add_ch(b, '\\') || !jb_add_ch(b, (char)*p))
+                return 0;
+        } else if (*p == '\n') {
+            if (!jb_add(b, "\\n"))
+                return 0;
+        } else if (*p == '\r') {
+            if (!jb_add(b, "\\r"))
+                return 0;
+        } else if (*p == '\t') {
+            if (!jb_add(b, "\\t"))
+                return 0;
+        } else if (*p < 0x20) {
+            char tmp[8];
+            snprintf(tmp, sizeof(tmp), "\\u%04x", *p);
+            if (!jb_add(b, tmp))
+                return 0;
+        } else {
+            if (!jb_add_ch(b, (char)*p))
+                return 0;
+        }
+    }
+    return jb_add_ch(b, '"');
+}
+
+static void jb_free(JsonBuf *b)
+{
+    free(b->data);
+    b->data = NULL;
+    b->len = b->cap = 0;
+}
+
+char *sql_to_json(const char *query)
+{
+    JsonBuf jb;
+    int first_row = 1;
+    int ok = 1;
+
+    if (!query || !jb_init(&jb))
+        return NULL;
+
+    strncpy(sql_query, query, sizeof(sql_query) - 1);
+    sql_query[sizeof(sql_query) - 1] = '\0';
+
+    EXEC SQL ALLOCATE DESCRIPTOR jdesc;
+    if (sqlca.sqlcode < 0)
+        goto fail;
+
+    EXEC SQL PREPARE jstmt FROM :sql_query;
+    if (sqlca.sqlcode < 0)
+        goto fail_desc;
+
+    EXEC SQL DECLARE jcur CURSOR FOR jstmt;
+    if (sqlca.sqlcode < 0)
+        goto fail_prep;
+
+    EXEC SQL OPEN jcur;
+    if (sqlca.sqlcode < 0)
+        goto fail_prep;
+
+    if (!jb_add(&jb, "["))
+        goto fail_cur;
+
+    while (1) {
+        EXEC SQL FETCH jcur INTO SQL DESCRIPTOR jdesc;
+        if (sqlca.sqlcode == 100)
+            break;
+        if (sqlca.sqlcode < 0)
+            goto fail_cur;
+
+        EXEC SQL GET DESCRIPTOR jdesc :col_count = COUNT;
+        if (sqlca.sqlcode < 0)
+            goto fail_cur;
+
+        if (!first_row) {
+            if (!jb_add(&jb, ",\n "))
+                goto fail_cur;
+        }
+        first_row = 0;
+
+        if (!jb_add(&jb, "{"))
+            goto fail_cur;
+
+        for (col_i = 1; col_i <= col_count; col_i++) {
+            EXEC SQL GET DESCRIPTOR jdesc VALUE :col_i
+                :col_name = NAME,
+                :col_data = DATA,
+                :col_ind  = INDICATOR;
+            if (sqlca.sqlcode < 0)
+                goto fail_cur;
+
+            if (col_i > 1) {
+                if (!jb_add(&jb, ","))
+                    goto fail_cur;
+            }
+
+            if (!jb_add_escaped(&jb, col_name) || !jb_add(&jb, ":"))
+                goto fail_cur;
+
+            if (col_ind < 0) {
+                if (!jb_add(&jb, "null"))
+                    goto fail_cur;
+            } else {
+                if (!jb_add_escaped(&jb, col_data))
+                    goto fail_cur;
+            }
+        }
+
+        if (!jb_add(&jb, "}"))
+            goto fail_cur;
+    }
+
+    if (!jb_add(&jb, "]"))
+        goto fail_cur;
+
+    EXEC SQL CLOSE jcur;
+    EXEC SQL DEALLOCATE PREPARE jstmt;
+    EXEC SQL DEALLOCATE DESCRIPTOR jdesc;
+    return jb.data;
+
+fail_cur:
+    ok = 0;
+    EXEC SQL CLOSE jcur;
+fail_prep:
+    ok = 0;
+    EXEC SQL DEALLOCATE PREPARE jstmt;
+fail_desc:
+    ok = 0;
+    EXEC SQL DEALLOCATE DESCRIPTOR jdesc;
+fail:
+    (void)ok;
+    fprintf(stderr, "sql_to_json: sqlcode=%ld sqlstate=%s\n%s\n",
+            sqlca.sqlcode, sqlca.sqlstate, sqlca.sqlerrm.sqlerrmc);
+    jb_free(&jb);
+    return NULL;
+}
+
+static void run_test(const char *title, const char *q)
+{
+    char *json;
+    printf("\n%s\n", title);
+    printf("%s\n", q);
+    json = sql_to_json(q);
+    if (json) {
+        printf("%s\n", json);
+        free(json);
+    } else {
+        printf("blad\n");
+    }
+}
+
+int main(void)
+{
+    strcpy(db, "uLOGIN");
+    strcpy(usr, "uLOGIN");
+    strcpy(pas, "haslo");
+
+    EXEC SQL CONNECT TO :db AS con1 USER :usr USING :pas;
+    if (sqlca.sqlcode < 0) {
+        fprintf(stderr, "CONNECT failed: %s\n", sqlca.sqlerrm.sqlerrmc);
+        return 1;
+    }
+
+    EXEC SQL SELECT current_database() INTO :dbname;
+    printf("current database=%s\n", dbname);
+
+    run_test(
+        "test 1",
+        "SELECT id_uczestnik, nazwisko, imie FROM kurs.uczestnik"
+    );
+
+    run_test(
+        "test 2",
+        "SELECT id_uczestnik, nazwisko, imie FROM kurs.uczestnik ORDER BY nazwisko LIMIT 3"
+    );
+
+    run_test(
+        "test 3",
+        "SELECT id_nazwa, opis FROM kurs.kurs_opis"
+    );
+
+    run_test(
+        "test 4",
+        "SELECT u.id_uczestnik, u.nazwisko, uk.id_kurs"
+        " FROM kurs.uczestnik u"
+        " JOIN kurs.uczest_kurs uk ON u.id_uczestnik = uk.id_uczest"
+        " ORDER BY u.nazwisko LIMIT 5"
+    );
+
+    EXEC SQL DISCONNECT ALL;
+    return 0;
+}

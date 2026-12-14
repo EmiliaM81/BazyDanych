@@ -1,0 +1,37 @@
+CREATE SCHEMA Lab03 ;
+SET SEARCH_PATH TO Lab03 ;
+
+
+create table Lab03.klient ( 
+id_klient int,
+nazwisko varchar(30) not NULL, 
+imie varchar(30) not NULL 
+);
+
+alter table Lab03.klient add primary key (id_klient) ;
+
+create table Lab03.zamowienie (
+id_zamowienie int,
+id_klient int
+);
+
+alter table Lab03.zamowienie add primary key (id_zamowienie) ;
+alter table Lab03.zamowienie add foreign key (id_klient) references Lab03.klient (id_klient) ;
+
+
+create table Lab03.towar (
+id_towar int,
+nazwa varchar(100) not NULL
+);
+
+alter table Lab03.towar add primary key (id_towar) ;
+
+create table Lab03.zamowienie_towar (
+id_zamowienie int,
+id_towar int,
+liczba_towaru int not null
+);
+
+alter table Lab03.zamowienie_towar add primary key (id_zamowienie, id_towar) ;
+alter table Lab03.zamowienie_towar add foreign key (id_zamowienie) references Lab03.zamowienie (id_zamowienie) ;
+alter table Lab03.zamowienie_towar add foreign key (id_towar) references Lab03.towar (id_towar) ;

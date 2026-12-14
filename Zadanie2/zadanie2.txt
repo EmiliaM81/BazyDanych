@@ -1,0 +1,108 @@
+CREATE SCHEMA zadanie2;
+SET SEARCH_PATH TO zadanie2;
+
+CREATE TABLE Osoba (
+  id_osoba int,
+  imie varchar(30) NOT NULL,
+  nazwisko varchar(30) NOT NULL,
+  plec char(1) NOT NULL,
+  data_urodzenia date NOT NULL,
+  miejsce_urodzenia varchar(30) NOT NULL,
+  data_zgonu date
+);
+
+ALTER TABLE Osoba ADD PRIMARY KEY (id_osoba);
+
+CREATE TABLE Pokrewienstwo (
+  id_dziecko int,
+  id_ojciec int,
+  id_matka int
+);
+
+ALTER TABLE Pokrewienstwo ADD PRIMARY KEY (id_dziecko);
+ALTER TABLE Pokrewienstwo ADD FOREIGN KEY (id_dziecko) REFERENCES Osoba(id_osoba);
+ALTER TABLE Pokrewienstwo ADD FOREIGN KEY (id_ojciec) REFERENCES Osoba(id_osoba);
+ALTER TABLE Pokrewienstwo ADD FOREIGN KEY (id_matka) REFERENCES Osoba(id_osoba);
+
+CREATE TABLE Malzenstwo (
+  id_malzenstwo int,
+  id_malzonek1 int NOT NULL,
+  id_malzonek2 int NOT NULL,
+  data_slubu date NOT NULL,
+  data_rozwodu date
+);
+
+ALTER TABLE Malzenstwo ADD PRIMARY KEY (id_malzenstwo);
+ALTER TABLE Malzenstwo ADD FOREIGN KEY (id_malzonek1) REFERENCES Osoba(id_osoba);
+ALTER TABLE Malzenstwo ADD FOREIGN KEY (id_malzonek2) REFERENCES Osoba(id_osoba);
+
+
+INSERT INTO Osoba (id_osoba, imie, nazwisko, plec, data_urodzenia, miejsce_urodzenia, data_zgonu) VALUES
+(1, 'Marek', 'Bryl', 'M', '1949-02-18', 'Nowy Sacz', '2020-01-11'),
+(2, 'Danuta', 'Bryl', 'K', '1951-07-03', 'Rzeszow', NULL),
+(3, 'Krzysztof', 'Bryl', 'M', '1976-09-14', 'Kielce', NULL),
+(4, 'Agnieszka', 'Kobialka', 'K', '1978-04-27', 'Lublin', NULL),
+(5, 'Monika', 'Bryl', 'K', '1980-12-09', 'Tarnow', NULL),
+(6, 'Oskar', 'Bryl', 'M', '2004-06-01', 'Katowice', NULL),
+(7, 'Natalia', 'Bryl', 'K', '2007-10-19', 'Katowice', NULL);
+
+INSERT INTO Pokrewienstwo (id_dziecko, id_ojciec, id_matka) VALUES
+(3, 1, 2),
+(4, 1, 2),
+(6, 3, 5),
+(7, 3, 5);
+
+INSERT INTO Malzenstwo (id_malzenstwo, id_malzonek1, id_malzonek2, data_slubu, data_rozwodu) VALUES
+(1, 1, 2, '1973-06-23', NULL),
+(2, 3, 5, '2001-09-08', NULL);
+
+
+CREATE OR REPLACE FUNCTION osoba_info(idos int)
+RETURNS TABLE (o_id int, o_imie varchar, o_nazwisko varchar, o_plec char(1),
+  o_data_ur date, o_miejsce_ur varchar, o_data_zgonu date) AS
+$$
+BEGIN
+  RETURN QUERY
+    SELECT o.id_osoba, o.imie, o.nazwisko, o.plec, o.data_urodzenia, o.miejsce_urodzenia, o.data_zgonu
+    FROM Osoba o
+    WHERE o.id_osoba = idos;
+END;
+$$ LANGUAGE plpgsql;
+
+SELECT * FROM osoba_info(3);
+
+
+CREATE OR REPLACE FUNCTION osoba_rodzice(idos int)
+RETURNS TABLE (r_imie varchar, r_nazwisko varchar, r_plec char(1),
+  r_data_ur date, r_miejsce_ur varchar, r_data_zgonu date) AS
+$$
+BEGIN
+  RETURN QUERY
+    SELECT r.imie, r.nazwisko, r.plec, r.data_urodzenia, r.miejsce_urodzenia, r.data_zgonu
+    FROM Pokrewienstwo p, Osoba r
+    WHERE p.id_dziecko = idos
+    AND (r.id_osoba = p.id_ojciec OR r.id_osoba = p.id_matka);
+END;
+$$ LANGUAGE plpgsql;
+
+SELECT * FROM osoba_rodzice(3);
+
+
+CREATE OR REPLACE FUNCTION osoba_dzieci(idos int)
+RETURNS TABLE (o_imie varchar, o_nazwisko varchar, czy_ma_dzieci text, imiona_dzieci text) AS
+$$
+BEGIN
+  RETURN QUERY
+    SELECT o.imie, o.nazwisko,
+    CASE WHEN COUNT(d.id_osoba) > 0 THEN 'tak' ELSE 'nie' END,
+    string_agg(d.imie, ', ')
+    FROM Osoba o
+    LEFT JOIN Pokrewienstwo p ON (p.id_ojciec = o.id_osoba OR p.id_matka = o.id_osoba)
+    LEFT JOIN Osoba d ON d.id_osoba = p.id_dziecko
+    WHERE o.id_osoba = idos
+    GROUP BY o.id_osoba, o.imie, o.nazwisko;
+END;
+$$ LANGUAGE plpgsql;
+
+SELECT * FROM osoba_dzieci(3);
+SELECT * FROM osoba_dzieci(6);

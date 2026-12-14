@@ -1,0 +1,55 @@
+SET SEARCH_PATH TO kurs;
+
+
+SELECT ko.opis,
+CAST(
+(SELECT COUNT(*) 
+FROM uczest_kurs uk 
+WHERE uk.id_kurs = k.id_kurs) * 100.0/
+(SELECT COUNT(*) 
+FROM uczest_kurs)
+AS numeric(4,1)) 
+AS stat_osob,
+CAST(
+(SELECT COUNT(*) 
+FROM uczest_kurs uk 
+WHERE uk.id_kurs = k.id_kurs 
+AND uk.ocena >= 4) * 100.0/
+(SELECT COUNT(*) 
+FROM uczest_kurs uk 
+WHERE uk.id_kurs = k.id_kurs)
+AS numeric(4,1)) 
+AS stat_ocena
+FROM kurs k 
+JOIN kurs_opis ko 
+ON k.id_nazwa = ko.id_nazwa
+ORDER BY k.id_kurs;
+
+
+SELECT 
+    u.imie, 
+    u.nazwisko,
+    (SELECT 'x' FROM uczest_kurs uk WHERE uk.id_uczest = u.id_uczestnik AND uk.id_kurs = 1) AS k1, 
+    (SELECT 'x' FROM uczest_kurs uk WHERE uk.id_uczest = u.id_uczestnik AND uk.id_kurs = 2) AS k2, 
+    (SELECT 'x' FROM uczest_kurs uk WHERE uk.id_uczest = u.id_uczestnik AND uk.id_kurs = 3) AS k3,
+    (SELECT 'x' FROM uczest_kurs uk WHERE uk.id_uczest = u.id_uczestnik AND uk.id_kurs = 4) AS k4,
+    (SELECT 'x' FROM uczest_kurs uk WHERE uk.id_uczest = u.id_uczestnik AND uk.id_kurs = 5) AS k5,
+    (SELECT 'x' FROM uczest_kurs uk WHERE uk.id_uczest = u.id_uczestnik AND uk.id_kurs = 6) AS k6,
+    (SELECT 'x' FROM uczest_kurs uk WHERE uk.id_uczest = u.id_uczestnik AND uk.id_kurs = 7) AS k7,
+    (SELECT 'x' FROM uczest_kurs uk WHERE uk.id_uczest = u.id_uczestnik AND uk.id_kurs = 8) AS k8,
+    (SELECT 'x' FROM uczest_kurs uk WHERE uk.id_uczest = u.id_uczestnik AND uk.id_kurs = 9) AS k9,
+    (SELECT 'x' FROM uczest_kurs uk WHERE uk.id_uczest = u.id_uczestnik AND uk.id_kurs = 10) AS k10,
+    (SELECT 'x' FROM uczest_kurs uk WHERE uk.id_uczest = u.id_uczestnik AND uk.id_kurs = 11) AS k11
+FROM uczestnik u
+ORDER BY u.id_uczestnik;
+
+
+
+SELECT 
+    ko.opis,
+    (SELECT COUNT(*) FROM uczest_kurs uk WHERE uk.id_kurs = k.id_kurs AND uk.ocena = 3) AS ocena_3,
+    (SELECT COUNT(*) FROM uczest_kurs uk WHERE uk.id_kurs = k.id_kurs AND uk.ocena = 4) AS ocena_4,
+    (SELECT COUNT(*) FROM uczest_kurs uk WHERE uk.id_kurs = k.id_kurs AND uk.ocena = 5) AS ocena_5,
+    (SELECT COUNT(*) FROM uczest_kurs uk WHERE uk.id_kurs = k.id_kurs AND uk.ocena IS NULL) AS ocena_null
+FROM kurs k JOIN kurs_opis ko ON k.id_nazwa = ko.id_nazwa
+ORDER BY k.id_kurs;

@@ -1,0 +1,56 @@
+CREATE SCHEMA Lab02;
+
+SET SEARCH_PATH TO Lab02;
+
+CREATE TABLE Lab02.ksiazka (
+  id int, --Identyfikator (liczbowy), klucz główny;
+  nazwisko varchar(30) NOT NULL, --Nazwisko (pole tekstowe), pole wymagane;
+  imie varchar(30) NOT NULL, --Imie (pole tekstowe), pole wymagane;
+  telefon varchar(20) NOT NULL, --Telefon (pole tekstowe), pole wymagane;
+  miejscowosc varchar(30), --Miejscowosc (pole tekstowe);
+  kod varchar(10), --Kod (pole tekstowe);
+  ulica varchar(40), --Ulica (pole tekstowe);
+  nr_mieszkania varchar(10), --Numer mieszkania (pole tekstowe);
+  opis varchar(100) --Pole opisowe (pole tekstowe).
+);
+
+ALTER TABLE Lab02.ksiazka ADD primary key (id); --Identyfikator (liczbowy), klucz główny;
+
+INSERT INTO Lab02.ksiazka VALUES
+  ( 1, 'Kowalski', 'Jan', '501111111', 'Warszawa', '38-500', 'Marszalkowska', '10', 'kolega z pracy' ),
+  ( 2, 'Nowak', 'Anna', '502222222', 'Krakow', '32-443', 'Florianska', '5', 'rodzina' ),
+  ( 3, 'Wisniewski', 'Piotr', '503333333', 'Warszawa', '44-222', 'Piekna', '12A', NULL ),
+  ( 4, 'Wojcik', 'Maria', '504444444', 'Gdansk', '33-000', 'Dluga', '3', 'sasiadka' ),
+  ( 5, 'Kaminski', 'Tomasz', '505555555', 'Poznan', '56-789', 'Swiety Marcin', '8', NULL ),
+  ( 6, 'Lewandowska', 'Kasia', '506666666', 'Warszawa', '21-333', 'Mokotowska', '22', 'szkola' ),
+  ( 7, 'Zielinski', 'Adam', '507777777', 'Wroclaw', '55-555', 'Rynek', '1', 'praca' ),
+  ( 8, 'Szymanska', 'Ewa', '508888888', 'Krakow', '11-000', 'Grodzka', '15', NULL ),
+  ( 9, 'Wozniak', 'Michal', '509999999', 'Lodz', '92-000', 'Piotrkowska', '100', 'rodzina' ),
+  ( 10, 'Dabrowska', 'Olga', '510000000', 'Warszawa', '88-999', 'Wilcza', '7', NULL ),
+  ( 11, 'Kozlowski', 'Bartek', '511111112', 'Poznan', '22-222', 'Glogowska', '44', 'sport' ),
+  ( 12, 'Jankowska', 'Magda', '512222223', 'Gdansk', '11-111', 'Szeroka', '9', NULL );
+
+--Lista wszystkich osób zapisanych w tabeli, pola wyświetlone: nazwisko, imię, telefon, posortowane po nazwisku;
+SELECT nazwisko, imie, telefon FROM Lab02.ksiazka ORDER BY nazwisko;
+
+--Przykładowe listy oparte o wyszukiwanie danych po nazwisku, imieniu, numerze telefonu lub miejscowości;
+SELECT * FROM Lab02.ksiazka WHERE nazwisko='Lewandowska';
+
+SELECT imie, nazwisko, telefon FROM Lab02.ksiazka where nazwisko LIKE 'K%';
+
+SELECT imie, nazwisko, telefon FROM Lab02.ksiazka where imie LIKE '%w%';
+
+SELECT imie, nazwisko FROM Lab02.ksiazka WHERE telefon='501111111';
+
+SELECT imie, nazwisko, telefon FROM Lab02.ksiazka WHERE miejscowosc != 'Krakow';
+
+
+--Przedstawić przykładowe polecenia modyfikujące dane w tabeli.
+
+UPDATE Lab02.ksiazka SET telefon='501000000' WHERE id=1;
+
+UPDATE Lab02.ksiazka SET opis='anonymous' WHERE opis IS NULL;
+
+UPDATE Lab02.ksiazka SET miejscowosc='Lublin' WHERE id=5;
+
+SELECT * FROM Lab02.ksiazka;
